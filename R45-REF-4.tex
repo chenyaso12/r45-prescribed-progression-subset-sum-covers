@@ -1,0 +1,1245 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{longtable,booktabs,array,calc}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{0}
+\setlength{\emergencystretch}{2em}
+\title{Near-Quadratic Universal Subset-Sum Covers from a Prescribed Arithmetic Progression}
+\author{pengcheng chen}
+\date{12 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let \(m\ge 2\), let \(c\in(\mathbb Z/m\mathbb Z)^\times\), and let \(p\) be prime with \[
+m/2\le \log p\le 2m.
+\] We study finite sets \(D\) of distinct positive integers, all congruent to \(c\pmod m\), for which the subset sums of the inverses \(D^{-1}\) cover \(\mathbb F_p\). We give a proof of the following uniform near-quadratic bound, subject to external referee verification: for every fixed \(\varepsilon>0\), there exists a single set \(D=D_{m,c,\varepsilon}\), independent of \(p\), such that \[
+\max D\ll_\varepsilon m^{2+\varepsilon},\qquad
+\sum_{n\in D}\frac1n\ll_\varepsilon\frac1{m\log m},
+\] and \(\Sigma_p(D^{-1})=\mathbb F_p\) simultaneously for all primes in the stated range.
+
+The construction combines multiplicative capacity, local subset-sum saturation, a sampled rough-part reserve, CRT folding, and uniform Fourier damping. This revision makes explicit the fixed Burgess loss, the sampled reserve domain, and a uniform affine-coset second moment used in the damping argument. External mathematical review remains pending; no claim of peer-reviewed acceptance is made.
+\end{abstract}
+\begin{center}\small\itshape
+R45-REF-3 --- revised manuscript, 12 December 2026. Independent AI mathematical recheck; not external human peer review.
+\end{center}
+\textbf{Contribution boundary.} The principal claim is not a new theorem about unrestricted reciprocal sumsets. It is a pointwise, prescribed-progression strengthening of the earlier density-one construction: one denominator set, chosen from a single reduced class modulo \(m\), works simultaneously for every prime with \(m/2\leq\log p\leq2m\), while retaining near-quadratic height and reciprocal mass \(O((m\log m)^{-1})\). The exact relation with earlier modular reciprocal coverage, reciprocal-set expansion, and the author's preceding density-one and pointwise-mixing papers is recorded in \S{}12. The novelty claim remains subject to an exhaustive priority search and independent human review.
+
+\section{1. Main statement and quantifiers}\label{main-statement-and-quantifiers}
+
+Write \[
+\Sigma_p(D^{-1})
+=\left\{\sum_{n\in E}n^{-1}\pmod p:E\subseteq D\right\}.
+\] For fixed \(m,c,p\), let \(f_{m,c}(p)\) be the least \(z<p\) for which the inverses of all positive integers \(n\le z\), \(n\equiv c\pmod m\), have a subset-sum set equal to \(\mathbb F_p\).
+
+\subsection{Theorem 1.1 (R45 near-quadratic construction)}\label{theorem-1.1-r45-near-quadratic-construction}
+
+For every fixed \(\varepsilon>0\), there exist constants \(C_\varepsilon,m_0(\varepsilon)>0\) such that for every \(m\ge m_0(\varepsilon)\) and every unit \(c\bmod m\), there is a finite set \[
+D=D(m,c,\varepsilon)\subset\mathbb Z_{>0}
+\] with the following properties:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  the elements of \(D\) are pairwise distinct;
+\item
+  every \(n\in D\) satisfies \(n\equiv c\pmod m\);
+\item
+  \(\max D\le C_\varepsilon m^{2+\varepsilon}\);
+\item
+  \(\displaystyle\sum_{n\in D}n^{-1}\ll_\varepsilon(m\log m)^{-1}\);
+\item
+  for every prime \(p\) satisfying \(m/2\le\log p\le2m\), \[
+  \Sigma_p(D^{-1})=\mathbb F_p.
+  \]
+\end{enumerate}
+
+The same \(D\) works for all such \(p\); it is not chosen after \(p\) is specified.
+
+\textbf{Status.} This is the R45-REF-3 revised proof for external review. The proof is intended to be self-contained apart from the stated classical inputs and CFP Theorem 1.5. The independent AI recheck found no remaining obstruction in the reconstructed chain; this is not a claim of human peer review, publication, formal verification, or priority.
+
+\subsection{Corollary 1.2 (near-quadratic order; follows from Theorem 1.1)}\label{corollary-1.2-near-quadratic-order-follows-from-theorem-1.1}
+
+The number of admissible denominators not exceeding \(z\) is at most \(z/m+1\). If their inverse subset sums cover \(\mathbb F_p\), then \[
+2^{z/m+1}\ge p,
+\] so \[
+z\ge m(\log_2p-1)\gg m^2
+\] in the stated prime range. Applying Theorem 1.1 for every fixed \(\varepsilon>0\), we obtain \[
+f_{m,c}(p)=m^{2+o(1)}
+\] uniformly in the stated \(m,c,p\) range, in the usual fixed-\(\varepsilon\) sense. This does not imply an \(m^2\operatorname{polylog}m\) bound or an effective optimal constant.
+
+\section{2. Global parameter hierarchy and notation}\label{global-parameter-hierarchy-and-notation}
+
+All logarithms are natural unless explicitly indicated otherwise. Put \(L=\log m\). Fix \(\varepsilon>0\), and choose parameters in the following order.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Choose \[
+  0<t<\min(1/16,\varepsilon/4).
+  \]
+\item
+  Set \[
+  \alpha=\frac38,\quad v=\frac t{16},\quad
+  \beta=1+t-\alpha-v,\quad
+  \mu_0=\frac t4,\quad \mu=\frac t8,
+  \] \[
+  \gamma=1+t,\quad \rho=1+3t,\quad \xi=\frac12-t.
+  \]
+\item
+  Choose a fixed integer \(j\) with \(jv>1\), and set \[
+  \zeta=\frac1{288j},\qquad \delta_*=\frac{\zeta}{2}.
+  \]
+\item
+  Choose a fixed integer \(r_{\rm sat}\) so that \[
+  A_*=(r_{\rm sat}+1)t-\gamma>0.
+  \] Put \[
+  \kappa=\min\left(\frac t4,\frac{A_*}{4r_{\rm sat}^2}\right).
+  \]
+\item
+  Choose a sufficiently large fixed \(C_{\rm sm}\) and set \[
+  \lambda=\frac{\beta}{C_{\rm sm}},
+  \] subject to \[
+  \lambda<
+  \min\left(
+  \frac{t}{1000},\frac{\delta_*}{10},
+  \frac{\kappa}{10},\frac{A_*}{20(r_{\rm sat}+1)}
+  \right).
+  \]
+\end{enumerate}
+
+Fix also the Burgess parameter \(\epsilon_B=1/288\), independent of \(m\). All parameters are fixed before \(m\to\infty\). Every \(o(1)\) below is uniform in the unit \(c\), all labels, and all target \((p,h)\), with constants allowed to depend on the fixed parameters.
+
+The inequalities used repeatedly are \[
+\mu_0>\mu>7\lambda,\qquad
+\kappa>5\lambda,\qquad
+(r_{\rm sat})^2\kappa
+<(r_{\rm sat}+1)(t-5\lambda)-\gamma.
+\tag{2.1}
+\] Indeed, \(A_*=(r_{\rm sat}+1)t-\gamma\), while \(5\lambda(r_{\rm sat}+1)<A_*/4\) and \(r_{\rm sat}^2\kappa\le A_*/4\).
+
+\subsection{2.1. Counting objects and notation freeze}\label{counting-objects-and-notation-freeze}
+
+Write \[
+\mathcal T=A\times B\times S,\qquad
+\mathbf t=(a,b,u),\qquad k(\mathbf t)=abu.
+\] The following objects are distinct and will never be interchanged:
+
+\begin{itemize}
+\tightlist
+\item
+  a \textbf{pool triple} \(\mathbf t\in\mathcal T\);
+\item
+  its \textbf{product integer} \(k(\mathbf t)\);
+\item
+  a \textbf{main labelled pair} \((q,k)\), where \(q\) is a main prime label;
+\item
+  a \textbf{reserve pair of triples} \((\mathbf t,\mathbf t')\);
+\item
+  the \textbf{reserve denominator} \(n=k(\mathbf t)k(\mathbf t')\);
+\item
+  a \textbf{damping prime label} \(\varrho\), and its denominators \(\varrho b_i\).
+\end{itemize}
+
+For any integer \(n\le m^{O(1)}\), the number of representations as a product of at most six positive integer factors is \(m^{o(1)}\). We use this only to pass between representation counts and distinct integers, and always state where that loss is paid.
+
+Let \[
+\mathcal E_{\rm res}
+=\{\mathbf t\in\mathcal T:c\,k(\mathbf t)^{-1}\notin E\}.
+\tag{2.2}
+\] This is the \textbf{reserve pre-screen}. It is different from the \textbf{main-label pre-screen} \[
+c q^{-1}\notin E,
+\tag{2.3}
+\] which is imposed on the prime label \(q\). Both are required, for different reasons.
+
+For a pool triple \(\mathbf t=(a,b,u)\), define its complete rough part \[
+\Delta(\mathbf t)
+=\prod_{\substack{\ell\mid a\\\ell>Z}}\ell^{v_\ell(a)},
+\qquad Z=m^{\mu_0}.
+\tag{2.4}
+\] Since all prime factors of \(b\) and \(u\) are at most \(Z\), this is also the complete \(>Z\) rough part of \(k(\mathbf t)\), and \[
+\Delta(\mathbf t)\le a\le m^\alpha.
+\]
+
+The damping scale is \[
+\mathcal R=m^\rho,
+\] and a damping prime is denoted by \(\varrho\in(\mathcal R,2\mathcal R]\). The fixed determinant order is always \(r_{\rm sat}\); the reserve multiplier is denoted by \(s\). This removes the former collision between the reserve factor and the damping prime.
+
+\section{3. Product pool and capacity}\label{product-pool-and-capacity}
+
+\subsection{3.1. Factor pools}\label{factor-pools}
+
+Let \[
+A=\{a\in(m^\alpha/2,m^\alpha]:(a,m)=1\},
+\] \[
+B=\{b\in(m^v/2,m^v]:(b,m)=1\}.
+\] Let \(Y=L^{C_{\rm sm}}\), and let \(S\) consist of products of exactly \[
+s_{\rm sm}=\left\lfloor\frac{\beta L}{\log Y}\right\rfloor
+\] distinct primes in \((Y/2,Y]\) that do not divide \(m\). By the prime number theorem and the binomial coefficient estimate, \[
+|A|=m^{\alpha+o(1)},\quad
+|B|=m^{v+o(1)},\quad
+|S|=m^{\beta-\lambda+o(1)}.
+\] Indeed, if \(P\asymp Y/\log Y\) is the number of eligible primes, then \[
+\log\binom P{s_{\rm sm}}
+=s_{\rm sm}\log(P/s_{\rm sm})+O(s_{\rm sm})
+=(\beta-\lambda+o(1))L.
+\] Every \(u\in S\) lies between \(m^{\beta-o(1)}\) and \(m^\beta\).
+
+Let \[
+\mathcal T=A\times B\times S,\qquad k=abu.
+\] Then \[
+|\mathcal T|=m^{\gamma-\lambda+o(1)},\qquad
+m^{\gamma-o(1)}\le k\le m^\gamma.
+\] The number of representations of one integer as a product of a fixed number of factors is \(m^{o(1)}\); hence tuple counts and distinct integer counts differ by at most \(m^{o(1)}\).
+
+\subsection{3.2. General-modulus Burgess estimate}\label{general-modulus-burgess-estimate}
+
+Let \(\chi\bmod m\) be nonprincipal, induced by a primitive nonprincipal character \(\chi^*\bmod f\), \(f\mid m\). Put \[
+P_0=\prod_{\substack{\ell\mid m\\\ell\nmid f}}\ell.
+\] Then \[
+\chi(n)=\chi^*(n)\mathbf1_{(n,P_0)=1}
+=\chi^*(n)\sum_{d\mid(n,P_0)}\mu(d).
+\] For an interval \(I\) of length \(X\), \[
+\sum_{n\in I}\chi(n)
+=\sum_{d\mid P_0}\mu(d)\chi^*(d)
+\sum_{u\in I/d}\chi^*(u).
+\tag{3.1}
+\] For \(d\le X\), apply the primitive Burgess estimate with \(r=3\) and the fixed \(\epsilon_B=1/288\): \[
+\left|\sum_{u\in J}\chi^*(u)\right|
+\ll_{\epsilon_B} |J|^{2/3}f^{1/9+\epsilon_B}.
+\] Here \(|J|\) may be taken as the number of integers in the interval. For intervals longer than the conductor, first remove complete periods (the nonprincipal character sums to zero over a period), then apply the estimate to the remainder. For \(d\le X\), \(|I/d\cap\mathbb Z|\ll X/d\). The bound for \(r=3\) needs no cube-free hypothesis; see Heath-Brown, arXiv:1203.5219v2, Introduction, equation (1). For \(d>X\), the interval \(I\) contains at most \(O(1)\) multiples of \(d\), and the total contribution is \(m^{o(1)}\). Since \[
+\sum_{d\mid P_0}d^{-2/3}
+\le\prod_{\ell\mid m}(1+\ell^{-2/3})=m^{o(1)},
+\] we obtain \[
+\boxed{
+\left|\sum_{n\in I}\chi(n)\right|\ll X^{2/3}m^{1/9+1/288+o(1)}.
+}
+\tag{3.2}
+\] For \(A\), whose interval length is \(m^{3/8}\), the standard interval sieve estimate gives \(|A|=m^{3/8+o(1)}\). Therefore its normalized Fourier coefficient satisfies \[
+\boxed{
+|\widehat\eta(\chi)|\le m^{-1/96+o(1)}
+}
+\tag{3.3}
+\] for every nonprincipal character, where \(\eta\) is the uniform probability measure on \(A\).
+
+Indeed \(-\alpha/3+1/9+1/288=-1/96\). The fixed Burgess loss has not been absorbed into the \(o(1)\) term; the remaining subpower losses come from the divisor count and the normalization by \(|A|\).
+
+\subsection{3.3. Maximum atoms and spectral capacity}\label{maximum-atoms-and-spectral-capacity}
+
+Let \(\eta,\vartheta,\sigma\) be the uniform probability measures on \(A,B,S\), respectively, viewed on \[
+G=(\mathbb Z/m\mathbb Z)^\times.
+\] For fixed \(x\in G\), the number of pairs \((a,u)\in A\times S\) with \(au\equiv x\pmod m\) is at most \[
+m^{\alpha+\beta-1+o(1)}+m^{o(1)}.
+\] Dividing by \(|A||S|=m^{\alpha+\beta-\lambda+o(1)}\) gives \[
+\boxed{\|\eta*\sigma\|_\infty\le m^{-1+\lambda+o(1)}.}
+\tag{3.4}
+\] Choose the fixed integer \(j\) with \(jv>1\). The same integer-spacing and divisor-multiplicity argument gives \[
+\boxed{\|\vartheta^{*j}\|_\infty\le m^{-1+o(1)}.}
+\tag{3.5}
+\] Parseval implies \[
+\sum_\chi|\widehat\eta(\chi)\widehat\sigma(\chi)|^2
+\le m^{\lambda+o(1)},\qquad
+\sum_\chi|\widehat\vartheta(\chi)|^{2j}\le m^{o(1)}.
+\tag{3.6}
+\]
+
+Split nonprincipal characters into \[
+\mathcal H=\{\chi:|\widehat\vartheta(\chi)|>m^{-\zeta}\}
+\] and its complement. By (3.6), \[
+|\mathcal H|\le m^{2j\zeta+o(1)}.
+\] On \(\mathcal H\), use (3.3) and the fact that Fourier coefficients of probability measures have modulus at most one: \[
+\sum_{\chi\in\mathcal H}|\widehat\eta(\chi)\widehat\vartheta(\chi)\widehat\sigma(\chi)|^2
+\le m^{2j\zeta-2/96+o(1)}=m^{-1/72+o(1)}.
+\] Off \(\mathcal H\), the first estimate in (3.6) gives \(m^{-2\zeta+\lambda+o(1)}\). Since \(\zeta=1/(288j)\) and \(\lambda<\zeta/10\), both contributions are \(O(m^{-\zeta+o(1)})\), and \[
+\boxed{
+\sum_{\chi\ne\chi_0}
+|\widehat\eta(\chi)\widehat\vartheta(\chi)\widehat\sigma(\chi)|^2
+\le m^{-\zeta+o(1)}.
+}
+\tag{3.7}
+\]
+
+Let \(R_{\mathcal T}(x)\) be the number of product-pool triples with product \(x\in G\), and define \[
+E=\left\{x\in G:
+R_{\mathcal T}(x)<\frac{|\mathcal T|}{2\varphi(m)}
+\right\}.
+\] Parseval and (3.7) give \[
+|E|\le m^{1-\zeta+o(1)}\le m^{1-\delta_*}.
+\tag{3.8}
+\] For \(x\notin E\), \[
+R_{\mathcal T}(x)\ge m^{t-\lambda-o(1)}.
+\tag{3.9}
+\] For every x, the upper bound \[
+R_{\mathcal T}(x)\le m^{t+o(1)}
+\tag{3.10}
+\] follows from integer spacing and the fixed-factor divisor bound.
+
+\textbf{Use later.} The two pre-screens are distinct: main labels satisfy \(cq^{-1}\notin E\), and reserve first triples satisfy \(ck^{-1}\notin E\).
+
+\section{4. Main labels and the two pre-screens}\label{main-labels-and-the-two-pre-screens}
+
+Put \(Q=m^\gamma\), and use the two disjoint prime intervals \[
+(Q,2Q],\qquad (2Q,4Q].
+\] For a prime \(q\) in either interval, main pool triples satisfy \[
+k(\mathbf t)\equiv cq^{-1}\pmod m.
+\tag{4.1}
+\] The main-label pre-screen is \(cq^{-1}\notin E\). Since \(q\mapsto cq^{-1}\) permutes \(G=(\mathbb Z/m\mathbb Z)^\times\), at most \[
+(O(Q/m)+1)|E|
+=m^{\gamma-\delta_*+o(1)}
+=o(Q/L)
+\] integer labels in either interval fail this pre-screen. The prime number theorem therefore leaves \[
+\gg Q/L
+\] admissible prime labels in each interval, and the product-pool capacity gives at least \[
+m^{1+2t-\lambda-o(1)}
+\tag{4.2}
+\] initial labelled pool triples \((q,\mathbf t)\) in each interval.
+
+We now impose the reserve pre-screen (2.2), retain only active rough modes from \S{}5, and perform the reverse rough-prime cleaning from \S{}5.4. The losses must be counted at the labelled-pair level. For any fixed pool triple \(\mathbf t\), the condition (4.1) puts \(q\) in one residue class modulo \(m\), so there are at most \[
+O(Q/m+1)=m^{t+o(1)}
+\tag{4.3}
+\] possible integer labels \(q\) in either interval.
+
+The four losses are as follows.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Main-label pre-screen.} The number of bad \(q\)'s is at most \((Q/m+1)|E|\), and each \(q\) has at most \(m^{t+o(1)}\) pool triples. The loss is \[
+  m^{1+2t-\delta_*+o(1)}.
+  \]
+\item
+  \textbf{Reserve pre-screen.} The number of pool triples with \(c k(\mathbf t)^{-1}\in E\) is at most \[
+  |E|\max_x R_{\mathcal T}(x)
+  \le m^{1+t-\delta_*+o(1)}.
+  \] Multiplying by (4.3), the labelled-pair loss is \(m^{1+2t-\delta_*+o(1)}\).
+\item
+  \textbf{Inactive rough modes.} By the threshold in \S{}5, the number of deleted pool triples is at most \(m^{1+t-4\lambda+o(1)}\). The labelled-pair loss is \(m^{1+2t-4\lambda+o(1)}\).
+\item
+  \textbf{Reverse rough-prime cleaning.} The number of deleted pool triples is at most \(m^{1+t-\lambda+\mu-\mu_0+o(1)}\). The labelled-pair loss is \(m^{1+2t-\lambda+\mu-\mu_0+o(1)}\).
+\end{enumerate}
+
+Each is \(o(m^{1+2t-\lambda-o(1)})\), by (2.1) and \(\delta_*\gg\lambda\). Thus after all deletions, each prime interval still contains \[
+\gg m^{1+2t-\lambda-o(1)}
+\tag{4.4}
+\] labelled pairs \((q,\mathbf t)\).
+
+We next pass from pool triples to distinct \(k\)'s. A fixed integer \(k\le m^\gamma\) has at most \(m^{o(1)}\) representations \(k=abu\). Hence the number of distinct labelled pairs \((q,k)\) remaining is still at least \(m^{1+2t-\lambda-o(1)}\).
+
+A label \(q\) with fewer than \(m^{t-2\lambda}\) distinct \(k\)'s contributes at most \(m^{t-2\lambda+o(1)}\) pool triples. There are \(O(Q/L)\) labels, so all such labels together contribute at most \[
+m^{1+t}\,m^{t-2\lambda+o(1)}
+=m^{1+2t-2\lambda+o(1)}
+=o(m^{1+2t-\lambda-o(1)}).
+\] On the other hand, each \(q\) has at most \(m^{t+o(1)}\) candidate pool triples. It follows from (4.4) that each interval contains at least \[
+m^{\gamma-2\lambda}
+\tag{4.5}
+\] prime labels with at least \(m^{t-2\lambda}\) distinct admissible \(k\)'s.
+
+Since \(\gamma-2\lambda>1\), choose \[
+N_q=\left\lceil\frac{3m}{\log Q}\right\rceil
+\] such labels in each interval. Their prime products satisfy \[
+Q_{\rm main}^{(j)}>e^{2m},\qquad j=1,2.
+\tag{4.6}
+\] For each selected \(q\), let \(K_q\) be the set of its distinct admissible \(k\)'s, and define \[
+D_{\rm main}^{(j)}
+=\{qk:q\in\mathcal Q_j,\ k\in K_q\}.
+\tag{4.7}
+\] Every \(qk\equiv c\pmod m\). Since \(q>Q=m^\gamma\ge k\), and every prime factor of \(k\) is at most \(m^\alpha<Q\), the prime \(q\) is the unique prime factor of \(qk\) exceeding \(Q\). Thus all denominators in (4.7) are distinct.
+
+Every prime factor of \(k\) is at most \(m^\alpha\): the factors of \(a\) are at most \(a\le m^\alpha\), while all prime factors of \(b\) and \(u\) are at most \(Z\). Hence no main denominator has a prime factor exceeding its main label other than \(q\). The local saturation result of \S{}6.3 shows that, for every selected \(q\), \[
+\Sigma_q(K_q^{-1})=\mathbb F_q.
+\tag{4.8}
+\]
+
+\section{5. Reserve modes, integer-spacing dispersion, and reverse cleaning}\label{reserve-modes-integer-spacing-dispersion-and-reverse-cleaning}
+
+\subsection{5.1. Mode counts and reserve pair counts}\label{mode-counts-and-reserve-pair-counts}
+
+For each rough mode \(\Delta\), define \[
+T_\Delta
+=\#\{\mathbf t\in\mathcal E_{\rm res}:
+\Delta(\mathbf t)=\Delta\}.
+\tag{5.1}
+\] Thus \(T_\Delta\) counts \textbf{pool triples}, not distinct products \(k\), not labelled pairs \((q,k)\), and not reserve denominators.
+
+Retain only active modes satisfying \[
+T_\Delta\ge \frac{m^{1+t-4\lambda}}{\Delta}.
+\tag{5.2}
+\] Since \(\Delta\le m^\alpha\) is an integer, \[
+\sum_{\Delta\le m^\alpha}\frac1\Delta\ll\log m=m^{o(1)}.
+\] Consequently the total number of pool triples in inactive modes is at most \[
+m^{1+t-4\lambda+o(1)}
+=o(|\mathcal T|).
+\tag{5.3}
+\]
+
+Fix an active mode \(\Delta>1\). Define \(\mathcal F_\Delta\) to be the set of \textbf{ordered pairs of pool triples} \((\mathbf t,\mathbf t')\) satisfying \[
+\begin{gathered}
+\mathbf t\in\mathcal E_{\rm res},\quad
+\Delta(\mathbf t)=\Delta,\quad
+\mathbf t'\in\mathcal T,\\
+k(\mathbf t)k(\mathbf t')\equiv c\pmod m,\quad
+(k(\mathbf t'),\Delta)=1.
+\end{gathered}
+\tag{5.4}
+\] Write \(F_\Delta=|\mathcal F_\Delta|\). This is the pre-sampling representation count with multiplicity. Write \[
+n=k(\mathbf t)k(\mathbf t')=\Delta z,\qquad (z,\Delta)=1.
+\tag{5.5}
+\] The distinct reserve-denominator set is \[
+\mathcal N_\Delta
+=\{n:\text{\(n\) arises from a pair in (5.4)}\}.
+\tag{5.6}
+\] Every \(n\le m^{2+2t}\) has at most \(m^{o(1)}\) ordered six-factor representations, so \[
+|\mathcal N_\Delta|\ge F_\Delta/m^{o(1)}.
+\tag{5.7}
+\]
+
+For a fixed main triple \(\mathbf t\) in mode \(\Delta\), the capacity estimate gives at least \(m^{t-\lambda-o(1)}\) reserve triples \(\mathbf t'\) with \(k(\mathbf t')\equiv c k(\mathbf t)^{-1}\pmod m\). We must also impose coprimality with \(\Delta\). Every prime factor \(\ell\mid\Delta\) exceeds \(Z\), whereas all prime factors of \(b'\) and \(u'\) are at most \(Z\); hence \(\ell\mid k(\mathbf t')\) forces \(\ell\mid a'\). Write \(a'=\ell a''\). For this fixed \(\ell\), the congruence for the reserve product becomes \[
+a''b'u'\equiv c(k(\mathbf t)\ell)^{-1}\pmod m,
+\qquad
+a''b'u'\ll m^{\alpha+v+\beta}/\ell=m^{1+t}/\ell.
+\] A fixed residue class modulo \(m\) contains at most \(1+m^t/\ell\) integers in this range, and each integer has at most \(m^{o(1)}\) representations as \(a''b'u'\). Thus the number of reserve triples with \(\ell\mid k(\mathbf t')\) is at most \[
+m^{o(1)}(1+m^t/\ell).
+\] Since \(\Delta\le m^\alpha\), it has at most \(\alpha/\mu_0\) prime factors exceeding \(Z\). Summing over \(\ell\mid\Delta\), the non-coprime reserve triples are \[
+O(m^{t-\mu_0+o(1)}+m^{o(1)})
+=o(m^{t-\lambda-o(1)}).
+\] Thus, for every retained main triple, at least \(m^{t-\lambda-o(1)}\) coprime reserve triples remain. Combining this with the active-mode threshold (5.2), \[
+\boxed{
+F_\Delta\ge \frac{m^{1+2t-6\lambda}}{\Delta}.
+}
+\tag{5.8}
+\] The harmless additional \(\lambda\)-loss absorbs all fixed-factor representation and \(o(1)\) terms.
+
+\subsection{5.2. Integer-spacing phase-dispersion lemma}\label{integer-spacing-phase-dispersion-lemma}
+
+This replaces the former compressed maximum-atom assertion.
+
+\textbf{Lemma 5.1 (reserve integer-spacing dispersion).} Let \(m,\Delta\) be coprime, \(1<\Delta\le m^\alpha\), and let \(\mathcal N\) be any set of distinct integers \(n=\Delta z\) satisfying \[
+n\le X:=4m^{2+2t},\qquad n\equiv c\pmod m,\qquad (z,\Delta)=1.
+\] Put \(\epsilon=m^{-12\lambda}\). For every \(h\not\equiv0\pmod\Delta\), the number of \(n\in\mathcal N\) with \[
+\left\|\frac{h z^{-1}}{\Delta}\right\|\le\epsilon
+\tag{5.9}
+\] is at most \[
+\boxed{
+O\left(
+\frac{m^{1+2t-12\lambda}}{\Delta}
++m^{\alpha-12\lambda}+1
+\right).
+}
+\tag{5.10}
+\]
+
+\textbf{Proof.} Let \[
+d=\frac{\Delta}{(\Delta,h)},\qquad
+h_0=\frac{h}{(\Delta,h)}.
+\] Then \(d>1\), \((h_0,d)=1\), and (5.9) is equivalent to \[
+\left\|\frac{h_0 z^{-1}}d\right\|\le\epsilon.
+\] The map \(z\mapsto h_0z^{-1}\) permutes the units modulo \(d\). Hence at most \(O(\epsilon d+1)\) residue classes \(z\bmod d\) can satisfy (5.9). If there are any such unit classes, then \(d\ge\epsilon^{-1}\), since a nonzero residue modulo \(d\) has distance at least \(1/d\) from an integer.
+
+Because \(d\mid\Delta\) and \((m,\Delta)=1\), we have \((m,d)=1\). The conditions \[
+z\equiv c\Delta^{-1}\pmod m,\qquad z\equiv z_0\pmod d
+\] therefore specify one residue class modulo \(md\). In the range \(z\le X/\Delta\), each such class contains at most \[
+1+\frac{X}{m\Delta d}
+\] integers. Thus the number of small-phase integers is \[
+\begin{aligned}
+N_{\rm small}
+&\ll(\epsilon d+1)
+\left(1+\frac{X}{m\Delta d}\right)\\
+&\ll \frac{\epsilon X}{m\Delta}
++\frac{X}{m\Delta d}
++\epsilon d+1\\
+&\ll \frac{\epsilon X}{m\Delta}+\epsilon\Delta+1,
+\end{aligned}
+\] where the last line uses \(d\ge\epsilon^{-1}\) whenever the small-phase set is nonempty. Substituting \(X=4m^{2+2t}\), \(\epsilon=m^{-12\lambda}\), and \(\Delta\le m^\alpha\) gives (5.10). \(\square\)
+
+Apply Lemma 5.1 to the distinct integers in \(\mathcal N_\Delta\). A pair \((\mathbf t,\mathbf t')\) mapping to one integer \(n\) has at most \(m^{o(1)}\) representations. Hence the number of small-phase pairs is at most \[
+m^{o(1)}
+\left(
+\frac{m^{1+2t-12\lambda}}{\Delta}
++m^{\alpha-12\lambda}+1
+\right)
+=o(F_\Delta).
+\tag{5.11}
+\] For the first term, the ratio to (5.8) is \(m^{-6\lambda+o(1)}\). For the second, the worst case \(\Delta\le m^\alpha\) gives ratio at most \[
+m^{2\alpha-1-2t-6\lambda+o(1)}
+=m^{-1/4-2t-6\lambda+o(1)}.
+\] Thus, for every active \(\Delta>1\) and every nonzero \(h\bmod\Delta\), at least \(F_\Delta/2\) reserve pairs have \[
+\left\|\frac{h z^{-1}}{\Delta}\right\|>\epsilon.
+\tag{5.12}
+\]
+
+\subsection{5.3. Sampling only the long factor}\label{sampling-only-the-long-factor}
+
+For fixed \(a'\in A\), every reserve denominator \(n\) arising from a pair with second triple \((a',b',u')\) is divisible by \(a'\Delta\) and lies in the progression \(n\equiv c\pmod m\). Since \((a'\Delta,m)=1\), the number of such distinct integers is at most \[
+1+\frac{X}{ma'\Delta}
+\ll 1+\frac{m^{1+2t-\alpha}}{\Delta}.
+\] Including the \(m^{o(1)}\) possible factorization representations, the number of reserve pairs for a fixed \(a'\) is at most \[
+U_\Delta
+\ll m^{o(1)}
+\left(1+\frac{m^{1+2t-\alpha}}{\Delta}\right)
+\ll \frac{m^{1+2t-\alpha+o(1)}}{\Delta},
+\tag{5.13}
+\] because \(1+2t-2\alpha>0\).
+
+For fixed \((\Delta,h)\), call \(a'\) good if it supports at least \(F_\Delta/(4|A|)\) large-phase reserve pairs. Since at least \(F_\Delta/2\) pairs are large-phase by (5.12), while a non-good \(a'\) supports fewer than \(F_\Delta/(4|A|)\), there are at least \[
+\frac{F_\Delta}{4U_\Delta}
+\] good long factors. Therefore their proportion in \(A\) is at least \[
+m^{-6\lambda-o(1)}\ge m^{-7\lambda}
+\tag{5.14}
+\] for sufficiently large \(m\).
+
+Choose \[
+J=\lceil m^\mu\rceil
+\] independent uniform samples from \(A\), and let \(\mathcal A'\) be the set of sampled values after deduplication. For each fixed \((\Delta,h)\), the probability that no good long factor is sampled is at most \[
+\exp(-m^{\mu-7\lambda}).
+\] There are at most \[
+\sum_{\Delta\le m^\alpha}\Delta=m^{2\alpha+o(1)}
+\] possible \((\Delta,h)\) pairs. Since \(\mu>7\lambda\), a union bound gives one fixed sample set \(\mathcal A'\), independent of \(p\), such that for every active \((\Delta,h)\) some \(a'\in\mathcal A'\) supports at least \[
+\frac{F_\Delta}{4|A|}
+\] large-phase pairs. After deduplicating the resulting integers and paying the six-factor multiplicity \(m^{o(1)}\), this yields at least \[
+\boxed{
+m^{1/4+2t-7\lambda}
+}
+\tag{5.15}
+\] distinct large-phase reserve integers for each \((\Delta,h)\). Here we used \[F_\Delta/(|A|m^{o(1)})\ge m^{1+2t-\alpha-6\lambda-o(1)}/\Delta\] and \(\Delta\le m^\alpha\).
+
+\textbf{Freeze the sampled domain.} From this point onward, reserve denominators are taken only from \[
+\mathcal F^{\mathrm{samp}}_\Delta
+=\{(\mathbf t,\mathbf t')\in\mathcal F_\Delta:
+\mathbf t'=(a',b',u'),\ a'\in\mathcal A'\},
+\] \[
+\mathcal N^{\mathrm{samp}}_\Delta
+=\{k(\mathbf t)k(\mathbf t'):(\mathbf t,\mathbf t')\in\mathcal F^{\mathrm{samp}}_\Delta\}.
+\tag{5.15a}
+\] The latter is a set of distinct integers, not a multiset. A denominator belongs if it has at least one representation in the sampled pair set; no unique factorization into the two triples is asserted or required. For every active \(\Delta>1\) and every \(h\ne0\pmod\Delta\), (5.15) holds inside this same fixed \(\mathcal N^{\mathrm{samp}}_\Delta\): \[
+\#\{n=\Delta z\in\mathcal N^{\mathrm{samp}}_\Delta:
+\|hz^{-1}/\Delta\|>m^{-12\lambda}\}\ge m^{1/4+2t-7\lambda}.
+\tag{5.15b}
+\] Indeed the good sampled factor for this constraint supplies the requisite pairs before deduplication. No extra sampling or choice of reserve universe depending on \(h\) is made. The full pre-sampling sets \(\mathcal F_\Delta,\mathcal N_\Delta\) are not used in any later reserve color, divisibility, or mass statement.
+
+\subsection{5.4. Reverse rough-prime cleaning}\label{reverse-rough-prime-cleaning}
+
+Let \(\mathcal P_{\rm samp}\) be the set of all prime factors \(>Z\) of sampled \(a'\in\mathcal A'\). Since each \(a'\le m^\alpha\), it has at most \(\alpha/\mu_0\) such prime factors, so \[
+|\mathcal P_{\rm samp}|\ll J.
+\] Delete every active main mode \(\Delta\) sharing any prime factor with \(\mathcal P_{\rm samp}\). This is a whole-mode deletion: no partial deletion is allowed, because the reserve certificate for a retained mode must remain unchanged.
+
+Since each \(\ell\in\mathcal P_{\rm samp}\) exceeds \(Z=m^{\mu_0}\), \[
+\sum_{\ell\in\mathcal P_{\rm samp}}\frac1\ell
+\ll m^{\mu-\mu_0+o(1)}=o(1).
+\tag{5.16}
+\] For fixed \(\ell\), the number of \(a\in A\) divisible by \(\ell\) is \(O(m^\alpha/\ell+1)\). Therefore \[
+\begin{aligned}
+\#\{\mathbf t=(a,b,u)\in\mathcal T:
+\exists\ell\in\mathcal P_{\rm samp},\ \ell\mid a\}
+&\le |B||S|
+\sum_{\ell\in\mathcal P_{\rm samp}}
+O(m^\alpha/\ell+1)\\
+&\ll m^{1+t-\lambda+\mu-\mu_0+o(1)}
++m^{1+t-\alpha-\lambda+\mu+o(1)}\\
+&\ll m^{1+t-\lambda+\mu-\mu_0+o(1)},
+\end{aligned}
+\] because \(\alpha>\mu_0\). This is \(o(|\mathcal T|)\), and after multiplying by the \(m^{t+o(1)}\) possible main labels \(q\) for each pool triple, gives the fourth loss in \S{}4. By (4.3), the corresponding loss in main labelled pairs is \(m^{1+2t-\lambda+\mu-\mu_0+o(1)}\), as used in \S{}4.
+
+All certificates (5.15b) for retained modes remain unchanged: no member of their sampled integer sets is deleted. Define \[
+P_{\rm big}=\operatorname{lcm}(\text{retained active }\Delta).
+\tag{5.18}
+\] The lcm of an empty collection of positive modes is understood as 1. Let \[
+K_s=
+\prod_{\substack{\ell\le Z\\\ell\ {\rm prime}}}
+\ell^{\lfloor\log X/\log\ell\rfloor},
+\qquad X=4m^{2+2t},
+\] and put \[
+K_0=K_s\prod_{a'\in\mathcal A'}a'.
+\tag{5.19}
+\] Since \(\log K_s\ll Z\log X\) and \(|\mathcal A'|\le J=m^{\mu+o(1)}\), \[
+\boxed{\log K_0\ll ZL+JL\ll m^{t/4}L.}
+\tag{5.19a}
+\] For every retained \(\Delta>1\) and every \(n\in\mathcal N^{\mathrm{samp}}_\Delta\), choose one witness pair from (5.15a). Write \(k=\Delta k_{\rm sm}\), where all prime factors of \(k_{\rm sm}\) are at most \(Z\). Write \(k'=a'b'u'\) with \(a'\in\mathcal A'\). Reverse cleaning implies that every prime factor of \(a'\) exceeding \(Z\) is coprime to \(P_{\rm big}\); all prime factors of \(b',u',k_{\rm sm}\) are at most \(Z\), whereas every prime factor of \(P_{\rm big}\) exceeds \(Z\). Hence the full part of \(n\) supported on primes dividing \(P_{\rm big}\) is exactly \(\Delta\), including its full exponents. Also \(z=k_{\rm sm}k'\) has its \(>Z\) part dividing the witness \(a'\), and its \(\le Z\) part divides \(K_s\) because \(z\le X\). These two facts give \(z\mid K_0\). Since all retained modes avoid the sampled rough primes, we conclude \[
+(K_0,P_{\rm big})=1,\qquad
+n=\Delta z\mid K_0P_{\rm big}.
+\tag{5.20}
+\] Distinct modes \(\Delta\) consequently give disjoint sets of reserve integers.
+
+\subsection{5.5. Two disjoint reserve colors and subgroup coverage}\label{two-disjoint-reserve-colors-and-subgroup-coverage}
+
+Independently two-color each integer of the fixed union \(\bigcup_{\Delta>1\,\mathrm{retained}}\mathcal N^{\mathrm{samp}}_\Delta\). Each integer receives exactly one color; the mode sets are disjoint by (5.20). There are polynomially many \((\Delta,h)\) constraints, and (5.15b) supplies at least \(m^{1/4+2t-7\lambda}\) distinct large-phase integers for each. Chernoff bounds and a union bound yield a coloring for which each color retains at least one quarter of these integers for every \((\Delta,h)\).
+
+Let \(\mathcal G_\Delta^{(1)},\mathcal G_\Delta^{(2)}\) be the two disjoint color classes of \(\mathcal N^{\mathrm{samp}}_\Delta\). Define \[
+D_{\rm reserve}^{(j)}=\bigsqcup_{\Delta>1\,\mathrm{retained}}\mathcal G_\Delta^{(j)},\qquad j=1,2.
+\tag{5.20a}
+\] An empty reserve union is allowed when \(P_{\rm big}=1\). For each color \(j=1,2\), each retained mode \(\Delta\), and every nonzero \(h\bmod\Delta\), \[
+\boxed{
+\sum_{n=\Delta z\in\mathcal G_\Delta^{(j)}}
+\left\|\frac{h z^{-1}}{\Delta}\right\|^2
+\gg m^{1/4+2t-31\lambda}.
+}
+\tag{5.21}
+\] The exponent is positive by the choice of \(\lambda\). For independent Bernoulli selection of the values \(z^{-1}\bmod\Delta\), the absolute Fourier coefficient is \[
+\prod_{n=\Delta z\in\mathcal G_\Delta^{(j)}}
+\left|\cos\left(\pi h z^{-1}/\Delta\right)\right|
+\le
+\exp\left(-2\sum_{n=\Delta z\in\mathcal G_\Delta^{(j)}}
+\left\|h z^{-1}/\Delta\right\|^2\right).
+\] Thus it is at most \(\exp(-c m^{1/4+2t-31\lambda})<1/\Delta\) for every nonzero frequency. The sum of the nonzero Fourier magnitudes is then \(<1\), and Fourier inversion shows that the subset sums of \(z^{-1}\) from each color cover \(\mathbb Z/\Delta\mathbb Z\).
+
+The sum of the embedded cyclic subgroups of orders \(\Delta\) is the subgroup of order \[
+\operatorname{lcm}(\Delta)=P_{\rm big}.
+\] Thus each reserve color covers the full \(P_{\rm big}\)-coordinate. The mode \(\Delta=1\) requires no reserve correction.
+
+Finally, the reserve mass is small. By (5.15a) every selected reserve integer has a sampled witness \(a'\) dividing it. We bound their union by the sum of the counts over all sampled factors, allowing overcounting for this upper bound. For fixed \(a'\in\mathcal A'\), distinct integers \(n\le X\) satisfying \(n\equiv c\pmod m\) and \(a'\mid n\) number at most \(O(1+X/(ma'))=O(m^{1+2t-\alpha})\). Since every reserve denominator is at least \(m^{2+2t-o(1)}\), and \(|\mathcal A'|\le J=m^{\mu+o(1)}\), \[
+\boxed{
+w(D_{\rm reserve}^{(1)}\cup D_{\rm reserve}^{(2)})
+\ll m^{-1-\alpha+\mu+o(1)}
+=o((m\log m)^{-1}).
+}
+\tag{5.22}
+\]
+
+\section{6. R44 local saturation: thin rectangles and CFP}\label{r44-local-saturation-thin-rectangles-and-cfp}
+
+\subsection{6.1. High-order thin-rectangle rigidity}\label{high-order-thin-rectangle-rigidity}
+
+\textbf{Lemma 6.1 (thin-rectangle rigidity).} Let \(q\) be prime, \(a\not\equiv0\pmod q\), and \(x\in\mathbb F_q\). Let \(1\le H,Y<q\), and fix an integer \(r=r_{\rm sat}\ge1\). If \[
+(2r+1)!\,H^{r^2}Y^{r+1}<q^r,
+\tag{6.1}
+\] then \[
+\#\{(u,y)\in\mathbb Z^2:
+0\le u<H,\ |y|\le Y,\ (x+u)y\equiv a\pmod q\}
+\le q^{o(1)},
+\tag{6.2}
+\] uniformly in \(x,a,H,Y\). The \(o(1)\) is for fixed \(r\).
+
+\textbf{Proof.} For each point form the row \[
+(1,u,\ldots,u^{r-1},y,uy,\ldots,u^ry).
+\] Take any \(2r+1\) rows. For \(j=r,r-1,\ldots,1\), replace the column \(u^jy\) by \[
+u^jy+xu^{j-1}y-au^{j-1},
+\] using fixed integer representatives of \(x,a\). This is a unit triangular column operation, so the determinant is unchanged. Each of the \(r\) replaced columns is divisible by \(q\), because \((x+u)y\equiv a\pmod q\). Hence the determinant is divisible by \(q^r\). Its Leibniz bound is \[
+(2r+1)!\,H^{r^2}Y^{r+1}<q^r,
+\] so every \((2r+1)\)-row maximal minor vanishes.
+
+Consequently the entire point set lies on one common nonzero integer curve \[
+P(u)+Q(u)y=0,\qquad
+\deg P\le r-1,\quad \deg Q\le r.
+\tag{6.3}
+\] To obtain it, take a maximal-rank minor of the row matrix and use cofactors to construct an integer kernel vector. Divide the coefficient vector by its common content. Its coefficients are bounded by \(q^{O_r(1)}\), since each is a minor of a fixed-size matrix with entries bounded by \(H^rY\). If there are fewer than \(2r+1\) points, the desired bound is immediate.
+
+If \(P=0\) or \(Q=0\), primitivity of the coefficient vector implies that the remaining polynomial is nonzero modulo \(q\); it has at most \(r\) roots, and each \(u\) has at most two integer representatives \(y\in[-Y,Y]\), since \(2Y<2q\) and the residue \(y\bmod q\) is uniquely determined.
+
+Otherwise remove the primitive common polynomial gcd of \(P,Q\), discarding at most \(r\) values of \(u\). By Gauss's lemma, the resulting integer polynomials \(P_0,Q_0\) are coprime over \(\mathbb Q[U]\), have common coefficient gcd \(1\), and still have coefficient height \(q^{O_r(1)}\). The fixed-degree factor-height assertion follows, for example, from multiplicativity of Mahler measure and the bound of each coefficient by \(2^r\) times the Mahler measure.
+
+Suppose first that \(Q_0\) is nonconstant. Then \[
+B=\operatorname{Res}(P_0,Q_0)\ne0,\qquad |B|\le q^{O_r(1)}.
+\] The adjugate of the Sylvester matrix gives an integral B\'{e}zout identity \[
+U_0(U)P_0(U)+V_0(U)Q_0(U)=B.
+\] At every remaining point, \(P_0(u)=-Q_0(u)y\), so \[
+Q_0(u)\mid B.
+\] After dividing \(Q_0\) by its integer content, let \(F\) be primitive. Then \(F(u)\mid B\). There are at most \(\tau(|B|)=q^{o(1)}\) signed divisors, and for each fixed divisor \(d\), the equation \(F(u)=d\) has at most \(r\) roots. This gives \(q^{o(1)}\) points.
+
+If \(Q_0=B_0\ne0\) is constant, the original congruence and (6.3) imply \[
+(x+u)P_0(u)+aB_0\equiv0\pmod q.
+\] If \(q\mid B_0\), primitivity forces \(P_0\bmod q\) to be a nonzero polynomial, so there are at most \(r\) roots. If \(q\nmid B_0\), the displayed polynomial is nonzero because its value at \(u=-x\) is \(aB_0\ne0\pmod q\), so again there are at most \(r\) roots. This proves (6.2). \(\square\)
+
+\subsection{6.2. CFP-to-small-phase certificate}\label{cfp-to-small-phase-certificate}
+
+We use Conlon--Fox--Pham, \emph{Homogeneous structures in subset sums and non-averaging sets}, Theorem 1.5. In the form needed here: for fixed \(\beta_{\rm CFP}>1\) and \(0<\eta<1\), there are positive constants \(c_{\rm CFP}\) and \(d_{\rm CFP}\) such that, if \(A\subset[n]\), \(|A|=M\), \(n\le M^{\beta_{\rm CFP}}\), and \[
+M^\eta\le s\le c_{\rm CFP}M/\log M,
+\] then there are \(\widehat A\subset A\) with \[
+|\widehat A|\ge M-O(s\log M),
+\] a proper GAP \(P\) of dimension at most \(d_{\rm CFP}\) containing \(\widehat A\cup\{0\}\), and a subset \(A'\subset\widehat A\), \(|A'|\le s\), such that \(\Sigma(A')\) contains a homogeneous translate of \(c_{\rm CFP}sP\). Here \(c_{\rm CFP}>0\) is a fixed real dilation constant: it scales the coordinate endpoints of the GAP, and \(c_{\rm CFP}sP\) is proper.
+
+\textbf{Lemma 6.2 (CFP-to-small-phase certificate).} Let \(B_0\subset\mathbb F_q^\times\), \(|B_0|=M\ge q^a\) for some fixed \(a>0\). If \(\Sigma(B_0)\ne\mathbb F_q\), then there is \(h\not\equiv0\pmod q\) such that \[
+\boxed{
+\#\left\{b\in B_0:
+|hb|_q\ll q\frac{\log^2M}{M}
+\right\}
+\ge M-O(M/\log M).
+}
+\tag{6.4}
+\]
+
+\textbf{Proof.} Represent the elements of \(B_0\) by their distinct integers in \([1,q-1]\). Take \(s=\lfloor M/\log^2M\rfloor\), and choose fixed CFP parameters with \(\beta_{\rm CFP}>\max(1,1/a)\) and, say, \(\eta=1/2\). For large \(M\), all hypotheses hold. CFP gives a fixed-rank proper GAP \[
+P=\left\{\sum_{i=1}^d n_i g_i:
+a_i\le n_i\le b_i\right\}
+\] containing \(0\) and all but \(O(M/\log M)\) elements of \(B_0\), and an integer translate of the dilated GAP \(c_{\rm CFP}sP\) inside the integer subset sums of the lifted set. Use the same coordinate representation for the real dilation as in CFP, Definition 2.5 and Theorem 1.5; the endpoints may be real. The dilated set is a nonempty GAP. Fix any coordinates of \(0\), say \(\mathbf n^0\). Discard directions containing only one integer coordinate in the original GAP; their contribution cancels when subtracting \(\mathbf n^0\). In the dilated box fix one admissible integer coordinate in each discarded direction and absorb its contribution into the translate. For the remaining directions, renumbered \(1,\ldots,d\), put \(w_i=b_i-a_i\ge1\). The corresponding continuous dilated intervals have lengths exactly \(c_{\rm CFP}s w_i\). No rebasing of the dilated intervals is assumed, and no integrality of \(c_{\rm CFP}\) is needed. At least one remaining generator \(g_i\) is nonzero modulo \(q\): otherwise all original elements, after subtracting the coordinates of \(0\), would be zero modulo \(q\). In particular \(d\ge1\).
+
+Define \[
+\Lambda=\{\mathbf n\in\mathbb Z^d:
+\mathbf g\cdot\mathbf n\equiv0\pmod q\},
+\qquad
+D_0=\operatorname{diag}(w_1^{-1},\ldots,w_d^{-1}),
+\qquad
+\Gamma=D_0\Lambda.
+\] The map \(\mathbf n\mapsto\mathbf g\cdot\mathbf n\pmod q\) is onto, so \(\Lambda\) has index \(q\). Let \(r_0\) be a missing residue of the subset sums, and let \(u_0\) be the translate of the restricted dilated box, including the fixed discarded coordinates. Choose an integer vector \(\mathbf n_*\) with \(\mathbf g\cdot\mathbf n_*\equiv r_0-u_0\pmod q\). The coset \(\mathbf n_*+\Lambda\) misses the continuous coordinate box: an intersection point would be integral and would supply the missing residue. After applying \(D_0\), this box contains a Euclidean ball of radius \(c_{\rm CFP}s/2\). Its center has distance at least that radius from \(D_0\mathbf n_*+\Gamma\); subtracting \(D_0\mathbf n_*\) gives the same distance from \(\Gamma\). Hence the covering radius satisfies \[
+\mu(\Gamma)\gg s.
+\tag{6.5}
+\]
+
+The dual lattice is \[
+\Gamma^*
+=D_0^{-1}\Lambda^*
+=D_0^{-1}\left(\mathbb Z^d+\frac{\mathbf g}{q}\mathbb Z\right).
+\] Banaszczyk's transference inequality gives \[
+\mu(\Gamma)\lambda_1(\Gamma^*)\le d/2.
+\] Thus there is a nonzero vector \[
+D_0^{-1}\left(\mathbf z+\frac hq\mathbf g\right)
+\] of length \(O(1/s)\). The frequency \(h\) cannot be zero modulo \(q\): if \(h\equiv0\), this vector is a nonzero vector of \(D_0^{-1}\mathbb Z^d\), whose length is at least \(\min_i w_i\ge1\), contradicting \(s\to\infty\).
+
+Coordinatewise, \[
+w_i\left\|\frac{hg_i}{q}\right\|\ll \frac1s.
+\] Every retained \(b\in\widehat A\) is represented by the difference from the coordinates of \(0\): \(b=\sum_i (n_i-n_i^0)g_i\), with \(|n_i-n_i^0|\le w_i\), so \[
+\left\|\frac{hb}{q}\right\|
+\le\sum_i |n_i-n_i^0|\left\|\frac{hg_i}{q}\right\|
+\ll_d\frac1s.
+\] Since \(s\asymp M/\log^2M\), this is (6.4). \(\square\)
+
+\subsection{6.3. Applying the certificate to every main label}\label{applying-the-certificate-to-every-main-label}
+
+For a retained prime label \(q\), let \[
+B_0=\{k^{-1}\pmod q:k\in K_q\}.
+\] By \S{}4, \(|B_0|=|K_q|\ge m^{t-2\lambda}\), so \(M\ge q^a\) for a fixed \(a>0\). If \(\Sigma_q(B_0)\) were incomplete, Lemma 6.2 would give \(M-o(M)\) values \(k\in K_q\) with a signed integer representative \(y\) satisfying \[
+|y|\ll q\frac{\log^2m}{m^{t-5\lambda}},
+\qquad ky\equiv h\pmod q
+\tag{6.6}
+\] for some \(h\not\equiv0\pmod q\).
+
+All \(k\in K_q\) lie in one arithmetic progression modulo \(m\), inside an interval of length \(O(m^{1+t})\). Write \(k=k_0+mn\), and partition the \(n\)-interval into blocks of length \(H=\lfloor m^\kappa\rfloor\). On each block, after dividing by \(m\) modulo \(q\), (6.6) has the form \[
+(x+u)y\equiv a\pmod q,\qquad 0\le u<H,
+\] with \(a\not\equiv0\pmod q\) and \[
+Y\ll q\,m^{-(t-5\lambda)}\log^2m.
+\] The determinant condition (6.1) follows from \[
+r_{\rm sat}^2\kappa
+<(r_{\rm sat}+1)(t-5\lambda)-\gamma.
+\] Indeed, \(q\asymp m^\gamma\) and \[
+H^{r_{\rm sat}^2}Y^{r_{\rm sat}+1}
+\le m^{r_{\rm sat}^2\kappa+
+(r_{\rm sat}+1)(\gamma-t+5\lambda)+o(1)}
+< m^{r_{\rm sat}\gamma-o(1)}.
+\] Lemma 6.1 bounds each block by \(m^{o(1)}\) points. There are \(O(m^{t-\kappa})\) blocks, so the total number of small-phase points is \[
+m^{t-\kappa+o(1)}=o(m^{t-2\lambda})=o(M),
+\] because \(\kappa>5\lambda>2\lambda\). This contradicts (6.6). Therefore \[
+\boxed{\Sigma_q(K_q^{-1})=\mathbb F_q}
+\tag{6.7}
+\] for every retained main label \(q\), with no averaging over labels.
+
+\section{7. CRT assembly and folding}\label{crt-assembly-and-folding}
+
+Let \(Q_{\rm main}^{(j)}=\prod_{q\in\mathcal Q_j}q\), and put \[
+C_j=Q_{\rm main}^{(j)}P_{\rm big},\qquad
+L_j=K_0C_j,\qquad j=1,2.
+\tag{7.1}
+\] Every prime factor of \(P_{\rm big}\) and \(K_0\) is at most \(m^\alpha\), whereas every prime factor of \(Q_{\rm main}^{(j)}\) exceeds \(Q=m^\gamma>m^\alpha\). Thus \[
+(Q_{\rm main}^{(j)},P_{\rm big})=(K_0,Q_{\rm main}^{(j)})=1.
+\] Together with (5.20), this gives \[
+(K_0,C_j)=1,\qquad C_j>e^{2m}.
+\tag{7.2}
+\] Every main denominator \(qk\in D_{\rm main}^{(j)}\) divides \(L_j\): its main prime \(q\) divides \(Q_{\rm main}^{(j)}\), its rough part \(\Delta(k)\) divides \(P_{\rm big}\), and its remaining part divides \(K_s\). Every reserve denominator \(n=\Delta z\in\mathcal G_\Delta^{(j)}\) also divides \(L_j\), by (5.20).
+
+The CRT coordinate of a main denominator \(qk\) is \[
+\frac{L_j}{qk}\pmod{Q_{\rm main}^{(j)}}.
+\] It is a fixed unit multiple of \(k^{-1}\) in the \(q\)-coordinate and is zero in every other main-prime coordinate. By (6.7), the main denominators can therefore realize every prescribed vector of main-prime coordinates.
+
+A main denominator can contribute nontrivially to the \(P_{\rm big}\)-coordinate; we do not assert otherwise. We first choose main subsets to hit all main-prime coordinates, and record the resulting \(P_{\rm big}\)-coordinate.
+
+For a reserve denominator \(n=\Delta z\in D_{\rm reserve}^{(j)}\) from (5.20a), the sample-supported assertion (5.20) gives \(z\mid K_0\). Its coordinate at every main prime \(q\) is zero, since \(q\) divides \(Q_{\rm main}^{(j)}\) but not \(n\). Its \(P_{\rm big}\)-coordinate is \[
+\frac{P_{\rm big}}{\Delta}
+\left(\frac{K_0Q_{\rm main}^{(j)}}{z}\right)
+\pmod{P_{\rm big}}.
+\tag{7.3}
+\] The parenthesized factor equals \((K_0Q_{\rm main}^{(j)})z^{-1}\pmod\Delta\), where the first factor is a fixed unit for this block and mode. It is a unit modulo \(\Delta\), because \((K_0,P_{\rm big})=1\), the main primes exceed every prime factor of \(\Delta\), and \((z,\Delta)=1\). Thus the reserve color in mode \(\Delta\) covers the unique subgroup of order \(\Delta\) in \(\mathbb Z/P_{\rm big}\mathbb Z\). The sum of these subgroups is the subgroup of order \[
+\operatorname{lcm}_{\Delta}\Delta=P_{\rm big}.
+\] The reserve subsets can therefore correct the remaining \(P_{\rm big}\)-coordinate without changing any main-prime coordinate. This is the required sequential CRT argument; separate surjectivity of coordinate projections alone would not suffice.
+
+Consequently, for each \(x\bmod C_j\), choose a subset \(E_x\) of the \(j\)-th main-plus-reserve block such that \[
+V_x=L_j\sum_{n\in E_x}\frac1n\in\mathbb Z,
+\qquad V_x\equiv x\pmod{C_j}.
+\tag{7.4}
+\] The \(V_x\) are distinct. Also \[
+0\le V_x\le L_j w_j,\qquad
+w_j=\sum_{n\in D_{\rm main}^{(j)}\cup D_{\rm reserve}^{(j)}}\frac1n.
+\] For a target prime \(p\), \(L_j\) is invertible modulo \(p\), since every prime factor of \(L_j\) is \(O(m^{O(1)})\), whereas \(p\ge e^{m/2}\). Let \(\nu_j\) be the distribution modulo \(p\) of \(V_xL_j^{-1}\), for uniform \(x\bmod C_j\). An interval of length \(L_jw_j\) contains at most \(1+L_jw_j/p\) representatives of a fixed class modulo \(p\). Hence \[
+p\|\nu_j\|_\infty
+\le \frac p{C_j}+K_0w_j.
+\tag{7.5}
+\] Parseval gives \[
+\sum_{h\bmod p}|\widehat\nu_j(h)|^2
+=p\sum_x\nu_j(x)^2
+\le p\|\nu_j\|_\infty.
+\tag{7.6}
+\] Since \(p\le e^{2m}<C_j\), the first term in (7.5) is \(<1\), and \[
+\log\left(\sum_h|\widehat\nu_j(h)|^2\right)
+\ll 1+\log K_0+\log(1+w_j)
+=O(m^{t/4}L).
+\tag{7.7}
+\]
+
+\section{8. R36 uniform damping}\label{r36-uniform-damping}
+
+Put \[
+\mathcal R=m^\rho,\qquad
+H=m^\xi,\qquad
+K=\lceil20\log m\rceil,
+\qquad \rho=1+3t,\quad \xi=\frac12-t.
+\tag{8.1}
+\] For each prime \[
+\varrho\in(\mathcal R,2\mathcal R],
+\] choose the unique \(m<k\le2m\) satisfying \[
+\varrho k\equiv c\pmod m,
+\] and put \[
+b_i=k+im,\qquad 0\le i<K.
+\tag{8.2}
+\] The damping denominators are \(\varrho b_i\).
+
+Fix a target prime \(p\), \(e^{m/2}\le p\le e^{2m}\), and \(h\in\mathbb F_p^\times\). Call \(\varrho\) bad if \[
+\left\|\frac{h(\varrho b_i)^{-1}}p\right\|\le H/m
+\quad\text{for every }i.
+\tag{8.3}
+\] We prove that the number of bad \(\varrho\) is \(o(\mathcal R/L)\), uniformly in \(p,h\).
+
+\subsection{8.1. Integerization}\label{integerization}
+
+Fix the representative \(1\le h<p\). For a bad \(\varrho\), choose signed integer representatives \(v_i\) with \(|v_i|\le pH/m\) such that \[
+\varrho b_i v_i=h+j_i p.
+\tag{8.4}
+\] All \(b_i\), \(m\), and \(\varrho\) are smaller than \(p\) for large \(m\). In particular \(p\) is invertible modulo these integers; and \((b_i,m)=1\) since \(k\) is a unit modulo \(m\). From (8.4), \(|j_i|\le \varrho b_i H/m+1\), so \(|j_i|\ll\mathcal R K H\), and \(|j_0|,|j_1|\ll\mathcal R H\). Modulo \(\varrho\), \[
+j_i\equiv-hp^{-1}\pmod\varrho,
+\] so \[
+j_i=j_0+\varrho t_i,\qquad t_0=0,\quad |t_i|\ll KH.
+\tag{8.5}
+\] Modulo \(b_i\), set \[
+a_i=[-hp^{-1}]_{b_i}\in\{0,\ldots,b_i-1\},
+\] and write \[
+j_i=a_i+b_i x_i,\qquad |x_i|\ll1+H\mathcal R/m.
+\tag{8.6}
+\] Write \[
+\varrho=\varrho_0+my,\qquad
+1\le\varrho_0<m,\quad \varrho_0\equiv ck^{-1}\pmod m,
+\] and \(j_0=a_0+kx_0\). Here \(|y|\ll\mathcal R/m\), since \(\varrho\in(\mathcal R,2\mathcal R]\). In the relation \(a_i+b_i x_i=a_0+kx_0+\varrho t_i\), reduce modulo \(m\), use \(b_i\equiv k\) and multiply by \(k\). Since \(k\varrho\equiv c\), this gives \[
+\boxed{
+ct_i\equiv k(a_i-a_0)+k^2(x_i-x_0)\pmod m.
+}
+\tag{8.7}
+\]
+
+\subsection{8.2. Uniform affine-coset square-congruence second moment}\label{uniform-affine-coset-square-congruence-second-moment}
+
+\textbf{Lemma 8.1.} Let \(m\ge2\), let \(c\) be a unit modulo \(m\), and let \(1\le T,X_0<m/2\). For each \(k\in(m,2m]\) coprime to \(m\), put \[
+\Lambda_k=\{(s,u)\in\mathbb Z^2:cs\equiv k^2u\pmod m\}.
+\tag{8.8}
+\] Let \(N_k\) be the maximum number of lattice points in the intersection of any affine coset \(\mathbf a+\Lambda_k\) (with \(\mathbf a\in\mathbb Z^2\)) and any axis-parallel rectangle with side lengths at most \(T,X_0\), respectively. Then, uniformly in \(c,T,X_0\), \[
+\boxed{\sum_{\substack{m<k\le2m\\(k,m)=1}}N_k^2
+\ll m(1+TX_0/m)^2+m^{o(1)}TX_0.}
+\tag{8.14}
+\] The same majorant \(N_k\) therefore applies simultaneously to all affine congruence classes and all indices \(i\).
+
+\textbf{Proof.} The map \((s,u)\mapsto cs-k^2u\pmod m\) is onto (because \(c\) is a unit); its kernel is \(\Lambda_k\) and has determinant \(m\). Apply the diagonal map \(\operatorname{diag}(1/T,1/X_0)\). Write \(\delta=m/(TX_0)\) for the determinant of the scaled lattice, and let \(\lambda_k>0\) be the minimum nonzero sup-norm of a scaled vector.
+
+If \(\lambda_k>1\), any such rectangle contains at most one point in each coset because a difference of two points would have sup-norm at most 1. If \(\lambda_k\le1\), let \(w\) be a shortest nonzero scaled vector. It is primitive in the lattice (otherwise division by an integer gives a shorter vector). It extends to a lattice basis \((w,w')\); the lines parallel to \(w\) that contain lattice points in any fixed coset are spaced by \(\delta/\|w\|_2\). Since \(\lambda_k\le\|w\|_2\le\sqrt{2}\lambda_k\), a scaled rectangle of side lengths at most 1 meets \(O(1+\lambda_k/\delta)\) such lines. Along each line, the points have spacing \(\|w\|_2\), so there are at most \(O(1+1/\lambda_k)\) points. These estimates hold regardless of the center or the coset, and give \[
+N_k\ll(1+\lambda_k/\delta)(1+1/\lambda_k)
+\ll1+TX_0/m+\lambda_k^{-1}\quad(\lambda_k\le1).
+\tag{8.10}
+\]
+
+If \(\lambda_k^{-1}\ge Z_0\ge1\), some nonzero vector \((s,u)\in\Lambda_k\) satisfies \[
+|s|\le T/Z_0,\qquad |u|\le X_0/Z_0.
+\tag{8.11}
+\] Neither coordinate can be zero: a zero coordinate would force the other to be a nonzero multiple of \(m\), as \(c,k\) are units, contrary to \(T,X_0<m/2\). Moreover, the congruence and invertibility give \(g:=\gcd(s,m)=\gcd(u,m)\). Write \(m=gm'\), \(s=gs'\), \(u=gu'\); now \(s',u'\) are units modulo \(m'\), and \[
+k^2\equiv c\,s'(u')^{-1}\pmod{m'}.
+\tag{8.12}
+\] A unit square congruence modulo a prime power has at most two roots for odd primes and at most four for the prime 2: if one root exists, divide by it and count the roots of \(z^2=1\) by the factors \(z-1,z+1\). For an odd prime at most one of the factors is divisible by that prime; for 2, the two factors have gcd 2, giving at most four classes (the exponents 1 and 2 are immediate). CRT thus gives at most \(4\cdot2^{\omega(m')}\) roots modulo \(m'\). Each root has at most \(g\) lifts modulo \(m\), and each class corresponds to exactly one integer in \((m,2m]\). Thus each fixed vector corresponds to at most \(m^{o(1)}g\) values of \(k\).
+
+For each \(g\mid m\), the number of possible pairs with both coordinates nonzero multiples of \(g\) is bounded by \(4\lfloor T/(g Z_0)\rfloor\lfloor X_0/(gZ_0)\rfloor\). Consequently, by a union bound over vectors, \[
+\#\{k:\lambda_k^{-1}\ge Z_0\}
+\ll m^{o(1)}\frac{TX_0}{Z_0^2}\sum_{g\mid m}\frac1g
+\le m^{o(1)}\frac{TX_0}{Z_0^2}.
+\tag{8.13}
+\] For \(\lambda_k\le1\), (8.11) and integrality also give \(\lambda_k^{-1}\le\min(T,X_0)<m\). Partition \([1,m]\) into dyadic intervals \([2^j,2^{j+1})\). In each interval the sum of \(\lambda_k^{-2}\) is at most \(4\cdot2^{2j}\) times the count in (8.13) with \(Z_0=2^j\), hence at most \(m^{o(1)}TX_0\). The \(O(\log m)\) intervals are absorbed in the subpower factor. Squaring (8.10), summing over the at most \(m\) values of \(k\), and including the case \(\lambda_k>1\), yields (8.14). \(\square\)
+
+In the application, choose fixed sufficiently large constants so that a rectangle \(\mathcal B\) of side lengths \[
+T\asymp KH,\qquad X_0\asymp1+H\mathcal R/m
+\tag{8.9}
+\] contains all pairs \((t_i,x_i-x_0)\) allowed by (8.5)--(8.6). Both lengths are \(<m/2\) for large \(m\): their exponents, up to logarithms, are \(1/2-t\) and \(1/2+2t\), respectively. For fixed \(k,i,p,h\), (8.7) specifies an affine coset of \(\Lambda_k\) with constant term \(k(a_i-a_0)\), independent of the damping prime. There are at most \(N_k\) possible pairs in that coset and therefore at most \(N_k\) possible values of \(t_i\), simultaneously for every \(i\).
+
+\subsection{8.3. Nonaffine branch}\label{nonaffine-branch}
+
+For fixed \(k,p,h\), the integers \(b_i=k+im\), \(a_i=[-hp^{-1}]_{b_i}\) and \(\varrho_0=[ck^{-1}]_m\) are fixed. Starting from \[
+a_i+b_i x_i=a_0+kx_0+(\varrho_0+my)t_i,
+\] reduce modulo \(b_i\), using \(k\equiv-im\pmod{b_i}\). Since \((m,b_i)=1\), this gives the exact congruence \[
+-ix_0+t_i y\equiv m^{-1}(a_i-a_0-\varrho_0t_i)\pmod{b_i}.
+\tag{8.15}
+\] The inverse in (8.15) is modulo \(b_i\). Once \(k,i,t_i,p,h\) have been fixed, its right side is fixed, regardless of \(\varrho\). The left side is an integer of absolute value \(O(KH\mathcal R/m)\), by \(|i|\le K\), \(|x_0|\ll1+H\mathcal R/m\), \(|t_i|\ll KH\), and \(|y|\ll\mathcal R/m\). Since \(b_i>m\), each such fixed congruence admits at most \(O(1+KH\mathcal R/m^2)\) integer values in this range.
+
+If some pair of indices \(1\le i,j<K\) satisfies \[
+it_j-jt_i\ne0,
+\tag{8.16}
+\] then the two linear equations in the unknown integers \((x_0,y)\) with the fixed left-side values from (8.15) have nonzero determinant \(jt_i-it_j\). Each pair of left-side values thus determines at most one rational pair \((x_0,y)\), and hence at most one integer damping label \(\varrho=\varrho_0+my\). For fixed \(k,i,j,p,h\), the number of possible pairs \((t_i,t_j)\) is at most \(N_k^2\), by the common coset majorant above. This is an upper bound on a Cartesian product; no independence or simultaneous realizability of these two values is assumed. Summing over all at most \(K^2\) witnessing index pairs and all unit \(k\), even if a label is counted more than once, proves \[
+B_{\rm nonaff}
+\ll K^2(1+KH\mathcal R/m^2)^2\sum_kN_k^2
+\ll K^2(1+KH\mathcal R/m^2)^2
+\{m(1+TX_0/m)^2+m^{o(1)}TX_0\}.
+\tag{8.17}
+\] For the fixed chosen parameters, \[
+TX_0=m^{1+t+o(1)},\quad TX_0/m=m^{t+o(1)},\quad
+KH\mathcal R/m^2=m^{-1/2+2t+o(1)}=o(1),
+\] and \(K^2=m^{o(1)}\). Therefore \[
+\boxed{B_{\rm nonaff}\ll m^{1+2t+o(1)}=o(\mathcal R/L).}
+\tag{8.18}
+\] Every constant and subpower factor used here is independent of \(p,h,c\), since the sole dependence on \(p,h\) is through affine shifts and residues for which Lemma 8.1 is uniform.
+
+\subsection{\texorpdfstring{8.4. Affine branch and the common integer \(J_0\)}{8.4. Affine branch and the common integer J\_0}}\label{affine-branch-and-the-common-integer-j_0}
+
+If no pair satisfies (8.16), then \[
+t_i=i\tau,\qquad \tau=t_1,\quad |\tau|\ll H.
+\] Indeed \(it_1-t_i=0\) for every \(i\), and (8.5) with \(|j_0|,|j_1|\ll\mathcal R H\) yields the sharper bound for \(\tau\). Put \[
+J_0=mj_0-k\varrho\tau.
+\tag{8.19}
+\] Using (8.4), \[
+\begin{aligned}
+mh+J_0p
+&=m(h+j_0p)-k\varrho\tau p\\
+&=m(h+j_i p)-\varrho\tau(mi+k)p\\
+&=\varrho b_i(mv_i-\tau p).
+\end{aligned}
+\] Thus every \(\varrho\) and every \(b_i\) divide the same nonzero integer \[
+N=mh+J_0p.
+\tag{8.20}
+\] It is nonzero because \(p\nmid mh\).
+
+For every prime \(\ell\in(K/2,K]\) with \(\ell\nmid m\), one of the consecutive terms \(b_i=k+im\) is divisible by \(\ell\). Hence \[
+P_K:=\prod_{\substack{K/2<\ell\le K\\\ell\nmid m}}\ell
+\mid N.
+\tag{8.21}
+\] By the prime number theorem in Chebyshev form, \[
+\log\prod_{K/2<\ell\le K}\ell
+=\vartheta(K)-\vartheta(K/2)
+=(1/2+o(1))K=10L+o(L).
+\] Removing the primes dividing \(m\) loses a factor at most \(\operatorname{rad}(m)\le m\). Hence \[
+\boxed{P_K\ge m^{9-o(1)}.}
+\tag{8.22}
+\] On the other hand, \[
+|J_0|\le m|j_0|+k\varrho|\tau|\ll m\mathcal R H=m^{5/2+2t}.
+\tag{8.23}
+\] Since \(p\) is invertible modulo \(P_K\), all affine bad labels satisfy \[
+J_0\equiv-mh\,p^{-1}\pmod{P_K}.
+\] The entire allowed interval for \(J_0\) has length \(2m^{5/2+2t+o(1)}<P_K\), so \(J_0\) is the same integer for all affine bad labels. Therefore all such \(\varrho\) divide one fixed nonzero integer \(N\), with \(\log|N|=O(m)\). Since \(\log\varrho\asymp\log m\), \[
+\boxed{
+B_{\rm aff}\ll m/\log m=o(\mathcal R/L).
+}
+\tag{8.24}
+\]
+
+Combining (8.18) and (8.24), for every fixed target \((p,h)\) the number of bad damping primes is \(o(\mathcal R/L)\), uniformly.
+
+\subsection{\texorpdfstring{8.5. One sample works for all \((p,h)\)}{8.5. One sample works for all (p,h)}}\label{one-sample-works-for-all-ph}
+
+The interval \((\mathcal R,2\mathcal R]\) contains \(\asymp\mathcal R/L\) primes. The sample size in (8.25) is smaller than this population for large \(m\), since \(\log K\to\infty\). For large \(m\), each fixed \((p,h)\) has at most \(1/16\) of them bad. Choose uniformly without replacement \[
+J_d=\left\lfloor\frac{\mathcal R}{L\log K}\right\rfloor
+\tag{8.25}
+\] primes. For any fixed set of \(\lceil J_d/2\rceil\) sample positions, exposure without replacement bounds the probability that all of them are bad by \((1/16)^{\lceil J_d/2\rceil}\). The union bound over at most \(2^{J_d}\) position sets shows that the probability that at least half the selected labels are bad for a fixed \((p,h)\) is at most \[
+2^{J_d}(1/16)^{J_d/2}=2^{-J_d}.
+\] There are at most \(e^{4m}\) target pairs, while \(J_d\gg m\). A union bound gives one fixed sample set \(S_d\) that works simultaneously for every target \(p,h\).
+
+For every nonzero \(h\), \[
+E_{p,h}:=
+\sum_{\varrho\in S_d}\sum_{i<K}
+\left\|\frac{h(\varrho b_i)^{-1}}p\right\|^2
+\gg J_d(H/m)^2
+\gg\frac{m^t}{L\log L}.
+\tag{8.26}
+\] For independent Bernoulli selection of a denominator \(n\), its Fourier factor is \[
+\left|\frac{1+e(hn^{-1}/p)}2\right|
+=\left|\cos(\pi h n^{-1}/p)\right|
+\le e^{-2\|hn^{-1}/p\|^2}.
+\] Multiplying over the damping denominators and using (8.26), the damping distribution \(\mu_{\rm dec}\) satisfies \[
+\boxed{
+|\widehat\mu_{\rm dec}(h)|
+\le\exp\left(-c\frac{m^t}{L\log L}\right)
+\quad(h\ne0)
+}
+\tag{8.27}
+\] uniformly for all target \(p\).
+
+The damping mass and height obey \[
+w(D_{\rm dec})\ll\frac1{mL},\qquad
+\max D_{\rm dec}\ll m^{2+3t}L.
+\tag{8.28}
+\]
+
+\section{9. Final Fourier convolution and denominator bookkeeping}\label{final-fourier-convolution-and-denominator-bookkeeping}
+
+Define \[
+D_{\rm all}
+=D_{\rm main}^{(1)}\sqcup D_{\rm main}^{(2)}
+\sqcup D_{\rm reserve}^{(1)}\sqcup D_{\rm reserve}^{(2)}
+\sqcup D_{\rm dec}.
+\tag{9.1}
+\] The union is disjoint.
+
+\begin{itemize}
+\tightlist
+\item
+  A main denominator contains its unique main prime \(q\in(Q,4Q]\); its remaining factor has all prime factors at most \(m^\alpha<Q\).
+\item
+  A reserve denominator has all prime factors at most \(m^\alpha\), so it contains no main prime.
+\item
+  A damping denominator contains its unique prime \(\varrho>\mathcal R>4Q\), while every \(b_i\ll m\log m<\mathcal R\).
+\item
+  Within one main block, \(q>k\), so \(qk=q'k'\) forces \(q=q'\), then \(k=k'\). The two main blocks use disjoint prime intervals.
+\item
+  Reserve denominators are deduplicated before coloring; distinct rough modes have disjoint reserve sets because the \(P_{\rm big}\)-supported part of \(n\) is exactly \(\Delta\). The two colors are disjoint.
+\item
+  Within the damping block, \(\varrho_1b_i=\varrho_2b_j\) forces \(\varrho_1=\varrho_2\), since \(\varrho_1,\varrho_2>\mathcal R>(K+1)m\ge b_i,b_j\); then \(i=j\).
+\end{itemize}
+
+Thus all denominators are pairwise distinct.
+
+Let \(\nu_1,\nu_2\) be the folded distributions from \S{}7, and let \(\mu_{\rm dec}\) be the damping distribution. For the sum over nonzero Fourier frequencies, \[
+\begin{aligned}
+\sum_{h\ne0}
+|\widehat\nu_1(h)\widehat\nu_2(h)\widehat\mu_{\rm dec}(h)|
+&\le
+\|\widehat\mu_{\rm dec}\|_{\infty,h\ne0}
+\left(\sum_h|\widehat\nu_1(h)|^2\right)^{1/2}
+\left(\sum_h|\widehat\nu_2(h)|^2\right)^{1/2}\\
+&\le
+\exp\left(
+-c\frac{m^t}{L\log L}
++O(m^{t/4}L)
+\right)\\
+&=o(1).
+\end{aligned}
+\tag{9.2}
+\] The first term dominates because \(t>0\) is fixed. Fourier inversion then gives strictly positive mass at every element of \(\mathbb F_p\). This proves \[
+\Sigma_p(D_{\rm all}^{-1})=\mathbb F_p
+\] simultaneously for every prime \(p\) in the prescribed range.
+
+For the main blocks, there are \(O(m/\log m)\) selected labels, each with at most \(m^{t+o(1)}\) distinct \(k\)'s, while \(q\ge m^\gamma\) and \(k\ge m^{\gamma-o(1)}\). Thus \[
+w(D_{\rm main}^{(j)})
+\ll \frac{m}{\log m}\,
+\frac{m^{t+o(1)}}{m^{2\gamma-o(1)}}
+=\frac{m^{-1-t+o(1)}}{\log m}.
+\] The reserve estimate is (5.22). For damping, \(b_i=k+im\gg m(1+i)\), so \[
+\sum_{i<K}\frac1{b_i}\ll\frac{\log K}{m}.
+\] Since \(|S_d|=J_d\ll\mathcal R/(L\log K)\), \[
+w(D_{\rm dec})
+\ll \frac{J_d\log K}{\mathcal R m}
+\ll\frac1{mL}.
+\] Hence \[
+\boxed{
+w(D_{\rm all})\ll\frac1{m\log m}.
+}
+\tag{9.3}
+\] The maximum denominator satisfies \[
+\boxed{
+\max D_{\rm all}
+\ll m^{2+3t}\log m
+\ll_\varepsilon m^{2+\varepsilon},
+}
+\tag{9.4}
+\] after choosing \(t<\varepsilon/4\). In particular, \(\max D_{\rm all}<p\) for all sufficiently large \(m\), since \(p\ge e^{m/2}\).
+
+Every denominator has the required residue: \[
+qk\equiv c\pmod m,\qquad
+\Delta z\equiv c\pmod m,\qquad
+\varrho b_i\equiv\varrho k\equiv c\pmod m.
+\] The main and reserve heights are \(O(m^{2+2t})\), while \[
+\max_{\varrho,i}\varrho b_i
+\ll \mathcal R\cdot mK
+\ll m^{2+3t}L.
+\] Together with (9.4), this also verifies positivity and the bound \(D_{\rm all}\subset[1,p-1]\) for all sufficiently large \(m\).
+
+The construction is independent of the target prime \(p\): the product-pool exceptional set, both pre-screens, reserve samples, sampled-domain restriction, reverse cleaning, reserve coloring, main labels, and damping sample are fixed using only \(m,c\) and the fixed parameters. The damping sample is selected once by a union bound over every admissible \((p,h)\). The representatives in (7.4) may themselves be fixed before choosing a target prime. Only their reduction modulo \(p\) and the corresponding Fourier calculation depend on the target prime. Thus the quantifier order is exactly \[
+\forall\varepsilon>0\ \exists C_\varepsilon,m_0\
+\forall m\ge m_0\ \forall c\in G\
+\exists D_{m,c,\varepsilon}\
+\forall p\in\mathcal P_m:
+\Sigma_p(D^{-1})=\mathbb F_p.
+\tag{9.5}
+\]
+
+\section{10. Proof-dependency and quantifier audit}\label{proof-dependency-and-quantifier-audit}
+
+The construction is chosen in the following order: \[
+\begin{aligned}
+&\varepsilon
+\to t
+\to (j,r_{\rm sat},\kappa)
+\to C_{\rm sm},\lambda
+\to m
+\to c
+\to E\text{-pre-screens}\\
+&\to \text{active reserve modes}
+\to \text{reserve long-factor sample}
+\to \text{sample-supported integer sets}\\
+&\to \text{reverse cleaning}
+\to \text{reserve coloring and main labels}
+\to \text{damping sample}.
+\end{aligned}
+\tag{10.1}
+\] The order of reserve sampling and reverse cleaning is essential: all sampled-factor certificates are first established, then entire conflicting rough modes are deleted. No retained mode is partially modified after its certificate is obtained.
+
+The target prime \(p\) is not used to choose \(D\): - the product-pool exceptional set \(E\) depends only on \(m\) and the fixed pool parameters; - the reserve pre-screen \(c k^{-1}\notin E\) and the main-label pre-screen \(c q^{-1}\notin E\) depend only on \(m,c\); - active modes, the reserve sample, and reverse cleaning depend only on \(m,c\); - the two main prime blocks depend only on \(m,c\); - the damping sample is fixed once by a union bound over all admissible \((p,h)\).
+
+\subsection{Lemma dependency table}\label{lemma-dependency-table}
+
+\begingroup\small
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Module
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Input
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Output
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Constants may depend on
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Used in
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Product-pool cardinality & \(m,t,C_{\rm sm}\) & sizes \(A,B,S,\mathcal T\) & fixed parameters & \S{}\S{}4--5 \\
+Imprimitive Burgess \(r=3\) & nonprincipal \(\chi\bmod m\), interval \(A\) & \(|\widehat\eta(\chi)|\le m^{-1/96+o(1)}\) & fixed \(r=3,\epsilon_B=1/288\) & \S{}3.2--3.3 \\
+Capacity spectrum & \(A,B,S\) & exceptional \(E\), good-class representation count & \(t,j,C_{\rm sm}\) & \S{}\S{}4--5 \\
+Integer-spacing phase lemma & \(m,\Delta,h,X\) & count of small-phase distinct reserve integers & \(t,\lambda,\alpha\) & \S{}5.2 \\
+Long-factor sampling & \(F_\Delta,U_\Delta\) & fixed \(\mathcal A'\), \(\mathcal N_\Delta^{\rm samp}\) with (5.15b) for all \((\Delta,h)\) & \(t,\lambda,\mu\) & \S{}5.3--5.5, \S{}7 \\
+Reverse rough-prime cleaning & \(\mathcal A'\), active modes & \(P_{\rm big},K_0\), disjoint mode sets & \(\alpha,\mu_0,\mu\) & \S{}5.4 \\
+Thin rectangle & \(q,x,a,H,Y\) & \(q^{o(1)}\) points & fixed \(r_{\rm sat}\) & \S{}6.1, \S{}6.3 \\
+CFP certificate & \(B_0\subset\mathbb F_q^\times\), \(|B_0|=M\) & many small phases for some \(h\ne0\) & CFP rank parameters & \S{}6.2--6.3 \\
+Affine-coset second moment (Lemma 8.1) & units \(c,k\), \(1\le T,X_0<m/2\) & common majorant \(N_k\), (8.14) & absolute/subpower divisor bounds & \S{}8.3 \\
+R36 damping & \(m,c\), all target \((p,h)\) & one fixed \(D_{\rm dec}\) with uniform energy & \(t\) & \S{}\S{}8--9 \\
+CRT folding & main/reserve blocks & \(\nu_1,\nu_2\) with \(L^2\) control & \(t,\lambda\) & \S{}\S{}7, 9 \\
+\end{longtable}
+\endgroup
+
+The only random choices are existence arguments. Each is made over a finite set of choices, and the relevant union bound is performed before the target prime \(p\) is specified. In particular, the final denominator set is fixed independently of \(p\).
+
+\section{11. Status and limitations}\label{status-and-limitations}
+
+R45-REF-3 makes the following corrections without changing the construction or theorem: (i) the fixed Burgess loss \(1/288\) and the resulting coefficient exponent \(-1/96\); (ii) the sample-supported reserve domain (5.15a)--(5.15b), used throughout cleaning, coloring, mass, and CRT; (iii) the uniform affine-coset majorant and exact nonaffine reconstruction of \S{}8; (iv) explicit handling of the coordinate box in the CFP transfer, including real dilation and singleton directions. The sequential CRT step, pairwise distinctness, and the uniform quantifier order are preserved.
+
+The proof is supplied for mathematical scrutiny and has undergone an independent AI reconstruction, not external human peer review or formal proof verification. The claim is the fixed-\(\varepsilon\) near-quadratic exponent, not a bound \(m^2\operatorname{polylog}m\), an effective optimal constant, a proof of the twin prime conjecture, or a result with certified novelty. All subpower losses use fixed parameters before \(m\to\infty\); no uniformity as \(t=t(m)\to0\) is claimed. External referee checks should prioritize the global quantifier order, the published form of CFP Theorem 1.5, and any additional counterexamples or gaps not detected by this revision.
+
+\section{12. Related work and novelty boundary}\label{related-work-and-novelty-boundary}
+
+This section distinguishes (a) established tools and nearby results, (b) the author's earlier results, and (c) the precise strengthening claimed here. It is not an exhaustive MathSciNet/zbMATH or citation-network priority search. In particular, the absence of an exact match in the searches carried out for this revision is not a proof that no such result exists.
+
+\subsection{12.1. Reciprocal sumsets and additive energy}\label{reciprocal-sumsets-and-additive-energy}
+
+Bourgain and Garaev study \[
+I^{-1}=\{x^{-1}:x\in I\}
+\] for an arbitrary interval \(I\subset\mathbb F_p\). Their results include higher additive-energy estimates for reciprocal intervals and lower bounds for fixed-fold sumsets \(k(I^{-1})\); for example, when \(|I|<p^{1/2}\), their Corollary 1 gives \[
+|k(I^{-1})|>|I|^{2k/(k+1)+o(1)}
+\] for fixed k, with stronger bounds in specified small-interval ranges. These are fundamental reciprocal-set expansion results. They do not construct a sparse set of integer denominators all lying in one prescribed class \(c\bmod m\), nor a single such set whose binary subset sums cover every target prime in an exponential window.
+
+Garaev and Shparlinski study the distribution of the sequence \(x^{-1}\pmod p\), \(1\leq x\leq N\), and associated exponential sums. Their results concern equidistribution and discrepancy of inverse sequences from short intervals, not the construction of a fixed, low-mass, prescribed-progression denominator set with complete subset sums.
+
+\subsection{12.2. Homogeneous subset-sum structure}\label{homogeneous-subset-sum-structure}
+
+Conlon, Fox, and Pham prove a homogeneous generalized-arithmetic-progression structure theorem for subset sums of dense subsets of \([n]\). This is a structural input to the CFP-to-small-phase implication in \S{}6.2. The present paper does not claim a new GAP theorem, nor does it claim novelty for the use of CFP as an ingredient.
+
+The relevant distinction is the direction of use: CFP supplies a structured obstruction when a modular subset-sum set is incomplete; the thin-rectangle rigidity theorem then contradicts that obstruction for each main label. The new claim is the arithmetic-progression and all-target-primes assembly, not the underlying homogeneous-GAP theorem.
+
+\subsection{12.3. Egyptian-fraction absorption and modular inverse subset sums}\label{egyptian-fraction-absorption-and-modular-inverse-subset-sums}
+
+Conlon, Fox, He, Mubayi, Pham, Suk, and Verstraëte prove that if \(q\) is a sufficiently large prime power and \[
+I\subseteq[q^\epsilon,2q^\epsilon],\qquad
+I\subseteq(\mathbb Z/q\mathbb Z)^\times,\qquad
+|I|\geq\delta q^\epsilon,
+\] then the subset sums using at most \(q^{\epsilon/2}\) elements of \(I^{-1}\) cover \(\mathbb Z/q\mathbb Z\). Their paper also uses a reservoir, prime-power elimination, and CFP structure in an Egyptian-fraction absorption argument.
+
+This is a strong local dense-interval modular-covering theorem, and it establishes that neither modular inverse subset-sum coverage nor reservoir/absorption by itself is new here. Its hypotheses and output differ from Theorem 1.1: it uses a dense interval \(I\) at a single prime-power modulus, whereas Theorem 1.1 constructs a sparse denominator set in one fixed integer progression and requires the same set to work simultaneously for all target primes in the specified range. The reserve architecture in this paper should be described as a new adaptation and coordination of established absorption ideas, not as the first use of a reservoir.
+
+\subsection{12.4. Eppstein's question and the author's unrestricted modular-coverage theorem}\label{eppsteins-question-and-the-authors-unrestricted-modular-coverage-theorem}
+
+David Eppstein's 2006 note \emph{Modular Egyptian fractions} asks for the growth of the least \(f(p)\) such that the subset sums of \[
+1,\frac12,\ldots,\frac1{f(p)}
+\] cover \(\mathbb F_p\), and suggests the conjectural scale \(f(p)=\Theta(\log p)\). This is a question/conjecture, not an Eppstein theorem proving a coverage bound.
+
+The author's earlier paper \emph{Sharp Two-Term Capacity Asymptotics for Egyptian Fractions via Rational Grid Representations} (Hexagon 2611.01225v1, 28 November 2026) proves \[
+f(p)=\log p\,(\log\log p)^{1+o(1)}
+\] for the unrestricted initial interval \([1,f(p)]\), with explicit upper and lower estimates. This is a substantially smaller height than the \(m^{2+\epsilon}\) height in Theorem 1.1 when \(\log p\asymp m\). Consequently, Theorem 1.1 does \textbf{not} improve the unrestricted \(f(p)\) bound. Its point is that the denominator set is forced into one prescribed residue class and must be chosen uniformly for all target primes.
+
+\subsection{12.5. The author's direct predecessor: density-one coverage in a prescribed progression}\label{the-authors-direct-predecessor-density-one-coverage-in-a-prescribed-progression}
+
+The closest predecessor is the author's internal frozen manuscript \emph{Sharp Capacity Asymptotics for Egyptian Fractions in Arithmetic Progressions} (frozen draft 0.1, 1 December 2026; Library research manuscript). Its Theorem 3.1 constructs, for every reduced class \(c\bmod m\), a set \(B_{m,c}\) independent of the target prime, with \[
+B_{m,c}\subset(mR,6mR],\quad |B_{m,c}|=O(m),\quad
+w(B_{m,c})\ll m^{-1-\epsilon},
+\] where \(R=m^{1+\epsilon}\). It proves complete modular subset-sum coverage for all but \(O_{\epsilon,A}(P m^{-A})\) primes in each dyadic interval \((P,2P]\), with the exceptional set common to all reduced classes. The same manuscript explicitly leaves the pointwise question \[
+\sup_{\substack{p\ {\rm prime}\\m/2\leq\log p\leq2m}}
+\ \sup_{(c,m)=1} f_{m,c}(p)\leq m^{2+o(1)}
+\] open.
+
+Theorem 1.1 is aimed precisely at this remaining pointwise gap. It replaces the exceptional-prime conclusion by coverage for \textbf{every} target prime in the range, using one \(D_{m,c,\epsilon}\) fixed before p is specified. The trade-off must be stated honestly: the earlier density-one construction has the stronger reciprocal-mass estimate \(m^{-1-\epsilon}\) for fixed \(\epsilon\), while the present all-primes construction gives \(O((m\log m)^{-1})\). Thus the present theorem is a pointwise-uniformity strengthening at comparable near-quadratic height, not a uniform improvement in every resource.
+
+\subsection{12.6. The author's pointwise expansion and arithmetic-concentration papers}\label{the-authors-pointwise-expansion-and-arithmetic-concentration-papers}
+
+The author's \emph{Pointwise Expansion and Convolution Flattening of Modular Reciprocal Sumsets} (Hexagon 2611.01297v1, 28 November 2026) develops pointwise rational-entropy and relative modular-expansion estimates. Its Theorem 7.2 gives a common auxiliary denominator set with binomial mixing for all but a very small exceptional set of primes; Theorem 7.3 constructs, for each sufficiently large target prime p, an auxiliary convolution block \(A_p\) with a strong Fourier/collision bound. The latter block depends on p.~The paper explicitly distinguishes these relative-expansion and pointwise mixing results from a proof of uniform binary coverage at the counting scale.
+
+The author's \emph{Arithmetic Concentration and Random Matrix Structure of Reciprocal Subset Sums} (Hexagon 2611.01300v2, 29 November 2026) contains, among other results, a uniform weak phase-energy gap for every p in a dyadic interval and every nonzero frequency h on a rectangular prime-product block. It also proves density-one conditional Gaussian peak profiles, random-gcd/Smith-invariant results, and factorial-moment estimates. The paper itself emphasizes that Gaussian profiles and fixed-order gcd averages are not pointwise full-coverage theorems.
+
+Accordingly, the R36 component of the present paper should \textbf{not} be advertised as the first all-p, all-h weak phase-energy estimate. Arithmetic Concentration already has such a uniform weak-gap lemma. R36's more specific contribution is an AP-compatible damping construction: the labels \(\varrho\) and factors \(b_i=k+im\) satisfy \(\varrho b_i\equiv c\pmod m\); a uniform bad-label count is proved for each \((p,h)\); and one finite sample is then fixed by a union bound over all admissible \((p,h)\). This supplies a single damping denominator block compatible with the prescribed progression and independent of the target prime. Its energy scale and denominator height differ from those of the earlier rectangular blocks, so this is not a same-height domination statement.
+
+\subsection{12.7. Exact contribution claimed by this paper}\label{exact-contribution-claimed-by-this-paper}
+
+The novelty claim is the following conjunction, subject to independent priority review:
+
+\begin{quote}
+For every fixed \(\epsilon>0\), all sufficiently large \(m\), and every unit \(c\bmod m\), there exists one finite set \(D_{m,c,\epsilon}\), independent of the target prime \(p\), consisting of pairwise distinct positive integers all congruent to \(c\bmod m\), such that \[
+\max D_{m,c,\epsilon}\ll_\epsilon m^{2+\epsilon},\qquad
+\sum_{n\in D_{m,c,\epsilon}}\frac1n\ll_\epsilon\frac1{m\log m},
+\] and \[
+\Sigma_p(D_{m,c,\epsilon}^{-1})=\mathbb F_p
+\] simultaneously for every prime \(p\) with \(m/2\leq\log p\leq2m\).
+\end{quote}
+
+The closest internal predecessor establishes the same general type of prescribed-progression construction only outside a sparse exceptional set of target primes, with a smaller reciprocal mass. The present theorem's asserted advance is the removal of that exceptional set while retaining near-quadratic height and small total mass. The proof's main mechanisms for this upgrade are the all-\((p,h)\) R36 bad-label dichotomy and the coordination of main labels, reserve modes, sequential CRT, and a target-prime-independent final set.
+
+This is a precise novelty claim, not a certification of world priority. The public search performed for this revision did not locate an exact external theorem with all four constraints (prescribed progression, one set for every target prime, near-quadratic height, and \(O((m\log m)^{-1})\) reciprocal mass), but the search was not exhaustive. A full MathSciNet/zbMATH/citation-network search and independent human referee review remain necessary.
+
+\section{References}\label{references}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  J. Bourgain and M. Z. Garaev, \emph{Sumsets of reciprocals in prime fields and multilinear Kloosterman sums}, Izv. RAN: Ser. Mat. 78 (2014), no. 4, 19--72; English transl., Izvestiya: Mathematics 78 (2014), 656--707. DOI: 10.1070/IM2014v078n04ABEH002703.
+\item
+  M. Z. Garaev and I. E. Shparlinski, \emph{On the distribution of modular inverses from short intervals}, arXiv:2304.07953 (2023).
+\item
+  D. Conlon, J. Fox, H. T. Pham, \emph{Homogeneous structures in subset sums and non-averaging sets}, arXiv:2311.01416 (2023), Theorem 1.5 and Definition 2.5.
+\item
+  D. Conlon, J. Fox, X. He, D. Mubayi, H. T. Pham, A. Suk, and J. Verstraëte, \emph{A question of Erd\H{o}s and Graham on Egyptian fractions}, Discrete Analysis 2025:28; arXiv:2404.16016 (2024), Theorem 5 and \S{}4.
+\item
+  D. Eppstein, \emph{Modular Egyptian fractions}, blog note, 12 December 2006, \url{https://11011110.github.io/blog/2006/12/12/modular-egyptian-fractions.html}.
+\item
+  P. Chen, \emph{Sharp Two-Term Capacity Asymptotics for Egyptian Fractions via Rational Grid Representations}, Hexagon 2611.01225v1 (28 November 2026).
+\item
+  P. Chen, \emph{Recursive Entropy and Optimal Modular Coverage of Harmonic Subset Sums}, Hexagon 2611.01291v1 (28 November 2026).
+\item
+  P. Chen, \emph{Pointwise Expansion and Convolution Flattening of Modular Reciprocal Sumsets}, Hexagon 2611.01297v1 (28 November 2026).
+\item
+  P. Chen, \emph{Arithmetic Concentration and Random Matrix Structure of Reciprocal Subset Sums}, Hexagon 2611.01300v2 (29 November 2026).
+\item
+  D. R. Heath-Brown, \emph{Burgess's Bounds for Character Sums}, arXiv:1203.5219v2 (2012), Introduction, equation (1).
+\item
+  W. Banaszczyk, \emph{New bounds in some transference theorems in the geometry of numbers}, Math. Ann. 296 (1993), 625--635. DOI: 10.1007/BF01445125.
+\item
+  D. Conlon, J. Fox, H. T. Pham, \emph{Homogeneous structures in subset sums and non-averaging sets}, arXiv:2311.01416v1 (2023), Theorem 1.5 and Definition 2.5. \url{https://arxiv.org/html/2311.01416v1}
+\item
+  D. R. Heath-Brown, \emph{Burgess's Bounds for Character Sums}, arXiv:1203.5219v2 (2012), Introduction, equation (1). \url{https://arxiv.org/html/1203.5219v2}
+\item
+  W. Banaszczyk, \emph{New bounds in some transference theorems in the geometry of numbers}, Math. Ann. 296 (1993), 625--635. \url{https://doi.org/10.1007/BF01445125}
+\end{enumerate}
+
+\end{document}
